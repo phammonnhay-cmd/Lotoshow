@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOTO SHOW - CHSV TRÀ ÔN</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            /* Gradient sến hơn với tông tím đỏ vàng */
+            background: linear-gradient(45deg, #800080, #ff0000, #ff8c00);
+            background-size: 400% 400%;
+            animation: gradientBG 10s ease infinite;
+            color: white;
+            font-family: 'cursive', 'Segoe UI', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Khung viền đèn LED nhấp nháy */
+        #border-led {
+            position: absolute;
+            top: 10px; left: 10px; right: 10px; bottom: 10px;
+            border: 5px double #ffd700;
+            box-shadow: 0 0 20px #fff, inset 0 0 20px #fff;
+            animation: blink 0.5s infinite alternate;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        @keyframes blink {
+            from { opacity: 1; border-color: #ffd700; box-shadow: 0 0 20px #ffd700; }
+            to { opacity: 0.7; border-color: #ff00ff; box-shadow: 0 0 40px #ff00ff; }
+        }
+
+        .flower-cluster {
+            position: fixed;
+            z-index: 25;
+            font-size: 50px;
+            pointer-events: none;
+            filter: drop-shadow(0 0 10px #fff);
+        }
+        .left-side { top: 20px; left: 30px; }
+        .right-side { top: 20px; right: 30px; }
+
+        #content {
+            text-align: center;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 50px;
+            border-radius: 50% 5% 50% 5%; /* Cắt góc kiểu điệu đà */
+            border: 5px solid #ffd700;
+            box-shadow: 0 0 100px #ff00ff;
+            max-width: 80%;
+            backdrop-filter: blur(8px);
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 5em;
+            margin: 0;
+            text-transform: uppercase;
+            /* Chữ bảy sắc cầu vồng */
+            background: linear-gradient(to right, #ef5350, #f48fb1, #7e57c2, #2196f3, #26c6da, #43a047, #eeff41, #f9a825, #ff5722);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: drop-shadow(2px 2px 5px #000);
+            animation: rainbow 2s linear infinite;
+        }
+
+        @keyframes rainbow {
+            0% { filter: hue-rotate(0deg); }
+            100% { filter: hue-rotate(360deg); }
+        }
+
+        .sub-title {
+            font-size: 2em;
+            color: #ffff00;
+            text-shadow: 2px 2px #ff0000;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .highlight {
+            background: yellow;
+            color: red;
+            padding: 5px 20px;
+            font-weight: bold;
+            font-size: 1.8em;
+            border-radius: 50px;
+            display: inline-block;
+            margin: 20px 0;
+            box-shadow: 0 0 20px yellow;
+        }
+
+        p { font-size: 1.8em; font-style: italic; color: #00ff00; text-shadow: 1px 1px #000; }
+
+        canvas { position: absolute; top: 0; left: 0; }
+    </style>
+</head>
+<body>
+
+    <div id="border-led"></div>
+
+    <div class="flower-cluster left-side">💎✨🏮</div>
+    <div class="flower-cluster right-side">🏮✨💎</div>
+
+    <canvas id="mainCanvas"></canvas>
+
+    <div id="content">
+        <span class="sub-title">✨ ĐÊM HỘI ✨</span>
+        <h1>LOTO SHOW</h1>
+        <p>CHSV TRÀ ÔN - Nơi tình thân thăng hoa</p>
+        <span class="highlight">💎 MỘT ĐÊM DUY NHẤT 💎</span>
+        <p style="color: #ffffff;">"Tích cực quan tâm, quan ngại sẽ đến!"</p>
+        <div style="font-size: 3em;">🎉🧧💸🏮</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let items = [];
+        // Các biểu tượng sến và giàu sang
+        const icons = ["💸", "💰", "💎", "🌸", "✨", "🏮", "🧧"];
+
+        class FallingItem {
+            constructor() {
+                this.reset();
+                this.y = Math.random() * canvas.height;
+            }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -50;
+                this.size = Math.random() * 20 + 20;
+                this.speed = Math.random() * 2 + 1;
+                this.icon = icons[Math.floor(Math.random() * icons.length)];
+                this.rotation = Math.random() * 360;
+                this.spin = (Math.random() - 0.5) * 5;
+            }
+            update() {
+                this.y += this.speed;
+                this.rotation += this.spin;
+                if (this.y > canvas.height) this.reset();
+            }
+            draw() {
+                ctx.save();
+                ctx.font = `${this.size}px serif`;
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation * Math.PI / 180);
+                ctx.fillText(this.icon, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        for(let i=0; i<50; i++) items.push(new FallingItem());
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            items.forEach(item => { item.update(); item.draw(); });
+        }
+
+        animate();
+        window.onresize = () => { canvas.width = window.innerWidth; canvas.height = window.innerHeight; };
+    </script>
+</body>
+</html>
